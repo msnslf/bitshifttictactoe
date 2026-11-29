@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bit Shift Tac Toe</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Bit Shift Tac Toe</h1>
+  </header>
+  <div class="stack" id="topstack"></div>
+  <div class="boardwrap"><div class="board" id="board"></div></div>
+  <div class="stack" id="botstack"></div>
+</div>
+<div hidden id="panels">
+  <div class="q" id="ptl">
+    <button class="rulesbtn" id="rulesbtn" aria-haspopup="dialog" aria-controls="rulespanel">How to play</button>
+    <button class="rulesbtn" id="optionsbtn" aria-haspopup="dialog" aria-controls="options">Options</button>
+  </div>
+  <div class="q" id="ptr">
+    <div class="card ptr-card">
+      <div class="players">
+        <div class="pl" id="pl0"><span class="nm"></span><span class="who2">computer</span></div>
+        <div class="pl" id="pl1"><span class="nm"></span><span class="who2">you</span></div>
+      </div>
+    </div>
+    <button class="btn newgame" id="newgame">New game</button>
+  </div>
+  <aside class="q card info" id="pbl" aria-live="polite">
+    <h2>Info</h2>
+    <div class="tray" id="tray"></div>
+    <div id="status" class="status"></div>
+    <div class="calc" id="calc">
+      <button class="calchead" id="calchead" aria-expanded="true" aria-controls="calcbody">Conversion calculator <span class="chev">▼</span></button>
+      <div class="calcbody" id="calcbody">
+        <label class="calcrow"><span>Binary</span><input id="calcbin" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="0 1"></label>
+        <label class="calcrow"><span>Balanced ternary</span><input id="calctern" type="text" autocomplete="off" spellcheck="false" placeholder="1 0 T"></label>
+      </div>
+    </div>
+  </aside>
+  <div class="q card moves" id="pbr">
+    <h2>Moves</h2>
+    <ol class="log" id="log"></ol>
+  </div>
+</div>
+<div class="logmenu" id="logmenu" role="menu" hidden><button role="menuitem" id="takeback">Revert</button></div>
+
+<div class="options" id="rulespanel" role="dialog" aria-modal="true" aria-labelledby="rulestitle" hidden>
+  <div class="optinner rulesinner">
+    <h2 class="opttitle" id="rulestitle">How to play</h2>
+    <div class="rulesbody">
+      <p>This is a game of tic tac toe that introduces "bit shifting" and base conversion! Play as 1s and 0s aiming to get 3-in-a-row while inadvertently constructing binary numbers that can be shifted or converted to balanced Ternary (with pesky Ts).</p>
+
+      <h3>Moves</h3>
+      <p>On a player's move, choose from the following available actions:</p>
+      <ul>
+        <li>Place a digit in an empty cell of the board (player 1 can only place 1s and player 0 can only place 0s)</li>
+        <li>Shift a row / column. Must have digits on the board to be eligible. Digits will likely move into "overflow cells." A digit in an overflow cell cannot count towards winning 3-in-a-row, but can be brought back onto the board later or used in a value calculation for base conversion. A digit shifted past the third overflow cell is discarded.</li>
+        <li>Click the ending digit of a number to convert it from binary (uses 0 or 1) to balanced ternary (T, 0, 1). See math help section below, use the conversion calculator in the bottom left, and don't overthink it (unless the math is fun to you). Often conversion changes 1s to 0s, vice versa, and Ts get in the way of 3-in-row possibilities.</li>
+        <li>Convert a number from balanced ternary back to binary: only available once the main board is full.</li>
+      </ul>
+
+      <h3>Conversion Details</h3>
+      <p>A "number" is only conceived once a conversion is requested. Up until that point, the game does not differentiate between a 1 (or 0) in a binary number or a balanced ternary number. Because of this, the presence of a T in the row or column is the only thing that would make a row or column be considered a balanced ternary number, thus not convertible until the board is full. If there is no T present, the number is considered binary.</p>
+      <p>The value of a number is determined only using contiguous digits. There may be gaps; disconnected digits will not be involved in a conversion.</p>
+      <p>Click on the ending digit to convert. The info box will show a preview of your options (there may be a row and column to choose from). The ending digit may be in an overflow cell.</p>
+
+      <h3>Math Disclaimers</h3>
+      <ul>
+        <li>Player 1 has a slight advantage over Player 0.</li>
+        <li>Whoever plays first has a separate slight advantage. In 2 player mode, player 0 goes first to try and balance the advantages.</li>
+        <li>"Bit Shifting" really only applies to binary numbers, although shifting digits certainly has mathematical merit in other bases.</li>
+        <li>The following mathematical realities have been dropped for the sake of a fair and smooth gameplay:
+          <ul>
+            <li>Shifting left (or up in our case) as a form of multiplication should add 0s, but this gives player 0 an insurmountable advantage.</li>
+            <li>Dividing should move digits to the right of the radix point. Radix points floating around would just add confusion without meaningful bearing on the game.</li>
+            <li>Balanced Ternary numbers can be negative without a negative sign. Conversion to binary could require a "-", but in our case would have no effect on the game.</li>
+          </ul>
+        </li>
+      </ul>
+
+      <h3>Math Help</h3>
+      <p>The numbers we generally think of are usually base10 numbers where each position represents a power of 10. The number 101 means (<b>1</b> x 100) + (<b>0</b> x 10) + (<b>1</b> x 1).</p>
+      <p>Binary (base2) is a number system where each position represents a power of 2. In binary, 101 means (<b>1</b> x 4) + (<b>0</b> x 2) + (<b>1</b> x 1). Any integer can be expressed with only 1s and 0s.</p>
+      <p>Balanced Ternary is another number system that is base3 (each position represents a power of 3) but rather than using 0s, 1s, and 2s, it is balanced around 0 with its digit representation: -1 (often written as T), 0, and 1. A balanced number system allows you to express a number where some positions subtract from the value expressed by using a T. For example 10T would mean (<b>1</b> x 9) + (<b>0</b> x 3) + (<b>-1</b> x 1).</p>
+    </div>
+    <button class="btn optclose" id="rulesclose">Done</button>
+  </div>
+</div>
+
+<div class="options" id="options" role="dialog" aria-modal="true" aria-labelledby="optionstitle" hidden>
+  <div class="optinner">
+    <h2 class="opttitle" id="optionstitle">Options</h2>
+    <div class="optrow"><span class="optlabel">Play mode</span><div class="seg" id="modeseg"><button data-m="ai">Computer</button><button data-m="2p">2 players</button></div></div>
+    <div class="optrow" id="diffrow"><span class="optlabel">Difficulty</span><div class="seg" id="diffseg"><button data-d="easy">Easy</button><button data-d="hard">Hard</button></div></div>
+    <div class="optrow"><span class="optlabel">Sound</span><div class="seg" id="soundseg"><button data-s="1">On</button><button data-s="0">Off</button></div></div>
+    <button class="btn optclose" id="optclose">Done</button>
+  </div>
+</div>
+
+<!-- Tone.js for sound (game runs silently if it can't load) -->
+<script src="https://cdn.jsdelivr.net/npm/tone@15.1.22/build/Tone.js"></script>
+<script src="js/params.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

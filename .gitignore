@@ -1,0 +1,11 @@
+# macOS
+.DS_Store
+
+# local-only: dev tools, scratch, old versions
+tools/
+Claude outputs/
+_pre-cleanup/
+js/sound-1.js
+js/sound.backup.js
+assets/sounds/
+assets/board/README.txt

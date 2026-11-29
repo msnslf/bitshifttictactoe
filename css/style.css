@@ -1,0 +1,174 @@
+/* Bit Shift Tac Toe: styles. Colors are tokens at the top; light and dark themes. */
+/* Layout: a plus-shaped grid; a filled board in the middle, its # lines running out through three overflow cells on each arm, shift arrows appear in the arms on hover; the four empty 3x3 corners hold the panels */
+@font-face{font-family:'Minesweeper'; src:url('../assets/minesweeper.otf.woff2/minesweeper.otf.woff2') format('woff2'); font-display:swap}
+:root{
+  --bg:#ECEEF2; --panel:#F7F8FA; --cell:#FFFFFF; --ink:#1A2130; --muted:#5A6377; --faint:#9AA2B3; --line:#CDD2DC; --ext:#F3F4F7;
+  --board:#FFFFFF; --hatch-img:var(--hatch-light, none);   /* the board's fill, and the hatch png for this theme (set from PARAMS.board.hatch) */
+  --one:#C2410C; --zero:#1D4ED8; --accent:#3D4199; --win-bg:#D9F5E1; --tri:#7C3AED;
+  --font-display:'Minesweeper', system-ui, sans-serif;   /* all text uses the Minesweeper font; arrows and symbols it lacks fall back */
+  --font-body:var(--font-display);
+  --font-mono:var(--font-display);
+  --cs-h: 9999px;   /* height limit, set below for the wide layout */
+  --cs: round(down, clamp(36px, min(calc((100vw - 32px) / 9), var(--cs-h)), var(--cell-max, 94px)), 1px);   /* whole pixels, so centred digits land on whole pixels; --cell-max comes from PARAMS.board.cellMax */
+  --pm: 10px;   /* gap between each corner panel and the arms */
+  --po: 3px;    /* outer inset, matching the extension cells' so panels line up with their outside edges */
+  --m: 0px;   /* the empty spacer rows above and below the board */
+}
+/* wide layout: the whole game fits the window height (title, gaps and page padding take about 104px) */
+@media (min-width: 821px){ :root{ --cs-h: calc((100dvh - 104px) / 9) } }
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#10141C; --panel:#171C26; --cell:#1E2430; --ink:#E5E8EF; --muted:#97A0B2; --faint:#5E677A; --line:#2D3544; --ext:#151A23;
+  --board:#283040; --hatch-img:var(--hatch-dark, none);
+  --one:#FB923C; --zero:#60A5FA; --accent:#A5B4FC; --win-bg:#123522; --tri:#C4B5FD; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#10141C; --panel:#171C26; --cell:#1E2430; --ink:#E5E8EF; --muted:#97A0B2; --faint:#5E677A; --line:#2D3544; --ext:#151A23;
+  --board:#283040; --hatch-img:var(--hatch-dark, none);
+  --one:#FB923C; --zero:#60A5FA; --accent:#A5B4FC; --win-bg:#123522; --tri:#C4B5FD; color-scheme:dark }
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%; font-synthesis:none}   /* one weight only: no faked bold */
+body{margin:0}
+body{background:var(--bg); color:var(--ink); font-family:var(--font-body); font-size:15px; line-height:1.5}
+.wrap{max-width:1080px; margin:0 auto; padding-block:16px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px))}
+header{position:relative; z-index:51; pointer-events:none; display:flex; flex-wrap:wrap; justify-content:center; align-items:baseline; gap:6px 16px; margin-bottom:8px; text-align:center}
+/* corner panels: each fills a 3x3 corner, flush with the extension cells' outside edges and --pm from the arms; stacked above and below the board on narrow screens */
+.board .q{z-index:10; min-width:0; user-select:text; -webkit-user-select:text}
+#ptl, #ptr, #pbl, #pbr{height:calc(3 * var(--cs) - var(--pm) - var(--po))}
+#ptl{grid-area:2 / 2 / 5 / 5; margin:var(--po) var(--pm) var(--pm) var(--po); position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:8px}
+#ptr{grid-area:2 / 8 / 5 / 11; margin:var(--po) var(--po) var(--pm) var(--pm); display:flex; flex-direction:column; gap:8px; overflow-y:auto}
+#ptr .newgame{align-self:stretch; padding:8px 12px; font-size:14px}
+#topstack > #ptl{flex-direction:row; flex-wrap:wrap}
+#pbl{grid-area:8 / 2 / 11 / 5; margin:var(--pm) var(--pm) var(--po) var(--po); overflow-y:auto}
+#pbr{grid-area:8 / 8 / 11 / 11; margin:var(--pm) var(--po) var(--po) var(--pm); display:flex; flex-direction:column}
+.stack{display:flex; flex-direction:column; gap:10px; margin-block:10px}
+.stack:empty{display:none}
+#topstack > .q, #botstack > .q{margin:0; max-height:none; height:auto; align-self:stretch}
+.rulesbtn{display:inline-flex; align-items:center; gap:8px; font:inherit; font-size:14px; font-weight:600; border:1px solid var(--line); background:var(--panel); color:var(--ink); border-radius:10px; padding:7px 12px; cursor:pointer}
+.rulesbtn:hover{border-color:var(--accent); color:var(--accent)}
+/* right-click menu on a Move History entry */
+.logmenu{position:fixed; z-index:60; min-width:120px; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:4px; box-shadow:0 8px 24px rgba(15,20,35,.2)}
+.logmenu button{display:block; width:100%; text-align:left; font:inherit; font-size:13px; color:var(--ink); background:none; border:none; border-radius:5px; padding:5px 10px; cursor:pointer}
+.logmenu button:hover, .logmenu button:focus-visible{background:color-mix(in srgb, var(--accent) 14%, transparent); color:var(--accent); outline:none}
+/* Options: full-screen window */
+.options{position:fixed; inset:0; z-index:50; background:color-mix(in srgb, var(--bg) 45%, transparent); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); display:flex; align-items:center; justify-content:center; overflow-y:auto; padding:24px max(16px, env(safe-area-inset-left, 0px))}
+.optinner{width:min(440px, 100%); display:flex; flex-direction:column; gap:18px; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:24px 28px; box-shadow:0 16px 48px rgba(15,20,35,.22); margin:auto}
+.rulesinner{width:min(640px, 100%); max-height:calc(100dvh - 48px)}
+#rulespanel{z-index:52}   /* above the page title, which otherwise shows through over the long text */
+.rulesbody{font-size:15px; line-height:1.55; overflow-y:auto; min-height:0; margin-right:-12px; padding-right:12px}   /* scrolls inside the card; title and Done stay put */
+.rulesbody > :first-child{margin-top:0}
+.rulesbody h3{font-family:var(--font-display); font-size:16px; letter-spacing:.04em; color:var(--ink); margin:22px 0 8px}
+.rulesbody p{margin:0 0 10px}
+.rulesbody ul{padding-left:20px; margin:0 0 10px; display:flex; flex-direction:column; gap:8px}
+.rulesbody ul ul{margin:8px 0 0}
+.opttitle{font-size:32px; letter-spacing:0; text-transform:none; color:var(--ink); margin:0 0 6px; text-align:center}
+.optrow{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; font-size:16px}
+.optrow .seg button{font-family:var(--font-body); font-size:15px; padding:7px 16px}
+.optrow.off{opacity:.4}
+.optrow.off .seg button{cursor:not-allowed}
+.optclose{align-self:center; margin-top:10px; padding:8px 28px; font-size:15px}
+.info{display:flex; flex-direction:column; gap:10px}
+.info .status:empty, .info .tray:empty{display:none}
+/* binary / balanced-ternary calculator, pinned to the lower half of the Info panel */
+.calc{margin-top:auto; padding-top:8px; border-top:1px dashed var(--line); display:flex; flex-direction:column; gap:6px; flex-shrink:0}
+.calchead{white-space:nowrap; display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; font:inherit; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); background:none; border:none; padding:2px 0; cursor:pointer; text-align:left}
+.calchead:hover{color:var(--accent)}
+.calchead:focus{outline:none} .calchead:focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:4px}
+.info > *{flex-shrink:0}   /* Info contents never squeeze into each other; the panel scrolls instead */
+.calchead .chev{font-size:10px}
+.calcbody{display:flex; flex-direction:column; gap:6px}
+.calc.closed .calcbody{display:none}
+.calcrow{display:flex; flex-direction:column; gap:3px; font-size:12px; color:var(--muted); letter-spacing:.04em}
+.calcrow input{font:inherit; font-size:18px; letter-spacing:.12em; color:var(--ink); background:var(--cell); border:1.5px solid var(--line); border-radius:8px; padding:3px 10px; width:100%; min-width:0}
+.calcrow input:focus{outline:none; border-color:var(--accent)}
+.calcrow input::placeholder{color:var(--faint); letter-spacing:.3em}
+#calctern{color:var(--tri)}
+.moves .log{max-height:none; flex:1; min-height:0}
+h1{font-family:var(--font-display); font-weight:800; font-size:round(nearest, clamp(24px, 5vw, 40px), 8px); line-height:1.2; margin:0; letter-spacing:0; text-wrap:balance}
+
+.boardwrap{overflow-x:auto; padding-block:6px; margin-inline:-4px}
+.board{display:grid; width:max-content; margin-inline:auto; user-select:none; -webkit-user-select:none;
+  grid-template-columns:0 repeat(9, var(--cs)) 0;
+  grid-template-rows:var(--m) repeat(9, var(--cs)) var(--m)}
+.slot{position:relative; display:grid; place-items:center; font-family:var(--font-mono); font-weight:700; font-variant-numeric:tabular-nums; color:var(--ink); padding:0; border:0; background:transparent; cursor:pointer}
+.slot > .dg{position:relative; z-index:1; line-height:1; display:inline-block}
+/* sprite-sheet digits (PARAMS.sprites.enabled); size and frames are set inline by game.js */
+.slot > .dg.sprite{background-repeat:no-repeat; height:auto; image-rendering:pixelated}
+.slot > .dg.sprite.tint{background-color:currentColor; mask-repeat:no-repeat; -webkit-mask-repeat:no-repeat}
+.slot.cell{font-size:round(down, calc(var(--cs) * 0.56), 8px)}   /* Minesweeper is a pixel font: sharp only at multiples of 8px on Retina (16px on 1x screens) */
+.slot.ext{font-size:round(down, calc(var(--cs) * 0.44), 8px)}
+.slot.ext .dg{color:var(--faint)}
+.slot.tn .dg{color:var(--tri)}
+.slot.ext.tn .dg{color:color-mix(in srgb, var(--tri) 55%, var(--faint))}
+.slot.ext.sel::after{inset:5px}
+.slot.margin{cursor:default}
+.slot.cell::before{content:""; position:absolute; inset:7px; border-radius:6px; transition:background .25s}
+.slot.win::before{background:var(--win-bg)}
+.slot.sel::after{content:""; position:absolute; inset:9px; border:2px solid var(--accent); border-radius:6px}
+.slot:focus-visible, button:focus-visible{outline:2.5px solid var(--accent); outline-offset:-2px}
+
+/* just-converted number: orange outline plus a "3bal" subscript bubble on its last digit's trailing edge, both fading out */
+.convbox{pointer-events:none; z-index:3; border:2.5px solid var(--one); border-radius:10px; margin:2px}
+.convtag{pointer-events:none; z-index:6; font-family:var(--font-mono); font-weight:700; font-size:max(11px, calc(var(--cs) * 0.17)); line-height:1; color:var(--one);
+  background:var(--panel); border:1.5px solid var(--one); border-radius:999px; padding:3px 7px; white-space:nowrap}
+.convtag.row{justify-self:end; align-self:end; transform:translate(50%, -12%)}
+.convtag.col{justify-self:end; align-self:end; transform:translate(-12%, 50%)}
+.boardfill{background:var(--board)}
+.hatch{pointer-events:none; z-index:2; background:var(--hatch-img) center / 100% 100% no-repeat}
+
+.arrow{position:relative; z-index:4; place-self:stretch; width:100%; height:100%; border:none; border-radius:0;
+  background:transparent; color:var(--accent); display:grid; place-items:center; cursor:pointer; padding:0}
+/* the arrow sits plainly in its cell: no circle, the whole cell is the target */
+.arrow svg{width:43%; height:43%; transition:transform .12s}
+.arrow:hover:not(.blocked){color:var(--ink)}
+.arrow:hover:not(.blocked) svg{transform:scale(1.18)}
+/* a blocked shift is greyed out; hovering it explains why */
+.arrow.blocked{color:color-mix(in srgb, var(--faint) 60%, var(--ext)); background:transparent; cursor:default}
+
+.info .status{font-size:15px}
+.info .tray:not(:empty) + .status:not(:empty){margin-top:10px}
+.info .tray .t{font-size:14px; color:var(--muted); margin-bottom:8px}
+.info .tray p{margin:0; color:var(--muted); font-size:14.5px}
+.info .conv{font-size:16px; padding:10px 14px}
+.info .conv .nums{font-size:18px}
+.info .conv .why{font-size:13.5px}
+.convs{display:flex; flex-direction:column; gap:6px}
+.conv{display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; text-align:left; font:inherit; font-size:14px; border:1.5px solid var(--line); background:var(--cell); color:var(--ink); border-radius:8px; padding:8px 12px; cursor:pointer}
+.conv .ln{font-weight:600}
+.conv .nums{font-family:var(--font-mono); font-weight:700}
+.conv .nums .to{color:var(--tri)}
+.conv .nums sub{font-size:10px; color:var(--muted); font-weight:500}
+.conv:hover:not(:disabled){border-color:var(--tri)}
+.conv:disabled{cursor:not-allowed; opacity:.55}
+.conv .why{font-size:12.5px; color:var(--muted); width:100%}
+
+.card{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 16px; min-width:0}
+.players{display:grid; grid-template-columns:1fr 1fr; gap:6px}
+.pl{border:1.5px solid var(--line); border-radius:10px; padding:5px 10px; display:flex; flex-direction:column; align-items:center; transition:border-color .2s, background .2s; text-align:center}
+.pl.w1 .nm{color:var(--one)} .pl.w0 .nm{color:var(--zero)}
+.pl .nm{font-weight:700; font-size:15px}
+.pl.on.w1{border-color:var(--one); background:color-mix(in srgb, var(--one) 9%, transparent)}
+.pl.on.w0{border-color:var(--zero); background:color-mix(in srgb, var(--zero) 9%, transparent)}
+.ptr-card{padding:10px 12px}
+.pl .who2{font-size:11px; color:var(--muted)}
+.pl.on .who2{color:inherit; font-weight:600}
+.pl.w1.on .who2{color:var(--one)} .pl.w0.on .who2{color:var(--zero)}
+.thinking{color:var(--muted)}
+.seg{display:inline-flex; border:1.5px solid var(--line); border-radius:8px; overflow:hidden}
+.seg button{font-family:var(--font-mono); font-weight:700; font-size:13px; border:none; background:var(--cell); color:var(--ink); padding:4px 10px; cursor:pointer}
+.seg button + button{border-left:1.5px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent); color:var(--panel)}
+.seg button:disabled{cursor:not-allowed; opacity:.7}
+.status{font-size:14px; min-height:21px; overflow-wrap:anywhere}
+.status.err{color:var(--one)}
+.result{font-family:var(--font-display); font-weight:800; font-size:22px; letter-spacing:-0.01em; text-wrap:balance}
+.btn{font:inherit; font-size:13px; font-weight:600; border:1.5px solid var(--line); background:var(--cell); color:var(--ink); border-radius:8px; padding:6px 12px; cursor:pointer}
+.btn:hover:not(:disabled){border-color:var(--accent); color:var(--accent)}
+.btn:disabled{opacity:.4; cursor:not-allowed}
+h2{font-family:var(--font-display); font-size:13px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin:0 0 8px}
+.log{list-style:none; margin:0; padding:0; max-height:230px; overflow-y:auto; font-size:13px; display:flex; flex-direction:column; gap:3px}
+.log li{display:grid; grid-template-columns:26px 28px 1fr; gap:6px; align-items:baseline; border-radius:6px; padding:1px 4px; cursor:default}
+.log li.hv{background:color-mix(in srgb, var(--accent) 14%, transparent)}
+.log .n{color:var(--muted); font-variant-numeric:tabular-nums; font-family:var(--font-mono); font-size:11px}
+.log .who{font-family:var(--font-mono); font-weight:700; font-size:12px}
+.log .who.w1{color:var(--one)} .log .who.w0{color:var(--zero)}
+.log .empty{color:var(--muted); display:block}
