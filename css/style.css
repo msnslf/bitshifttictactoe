@@ -66,6 +66,21 @@ header{position:relative; z-index:51; pointer-events:none; display:flex; flex-wr
 .optrow.off{opacity:.4}
 .optrow.off .seg button{cursor:not-allowed}
 .optclose{align-self:center; margin-top:10px; padding:8px 28px; font-size:15px}
+.welcome .startbtn{align-self:center; padding:12px 48px; font-size:20px; background:var(--accent); border-color:var(--accent); color:var(--panel)}
+.welcome .startbtn:hover:not(:disabled){background:var(--ink); border-color:var(--ink); color:var(--panel)}
+.welcome .startbtn:focus-visible{outline-offset:3px}
+/* welcome screen: How to play (expands in place), the options and Start, stacked below the page title; the whole stack scrolls */
+#welcome{top:72px; padding-block:8px 24px; background:none; -webkit-backdrop-filter:none; backdrop-filter:none}
+#welcome::before{content:""; position:fixed; inset:0; z-index:-1; background:color-mix(in srgb, var(--bg) 45%, transparent); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px)}   /* blurs behind the title too, while the content starts below it */
+body:has(#welcome:not([hidden])){overflow:hidden}
+.welcome{width:min(560px, 100%); display:flex; flex-direction:column; gap:16px; margin:auto}
+.welcome .optinner{width:100%; margin:0}
+.welcome .welcomerules{padding:0; gap:0}
+.welcome .rulesbody{overflow:visible; margin-right:0; padding-right:0}
+.welcomehead{display:flex; align-items:center; justify-content:center; gap:12px; font:inherit; font-size:20px; color:var(--ink); background:none; border:none; border-radius:14px; padding:14px 28px; cursor:pointer}
+.welcomehead:hover{color:var(--accent)}
+.welcomehead .chev{font-size:12px}
+.welcomebody{padding:4px 28px 20px}
 .info{display:flex; flex-direction:column; gap:10px}
 .info .status:empty, .info .tray:empty{display:none}
 /* binary / balanced-ternary calculator, pinned to the lower half of the Info panel */

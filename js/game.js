@@ -154,6 +154,7 @@
     document.addEventListener('keydown', e => {
       if(e.key!=='Escape') return;
       if(menuN >= 0) closeMenu();
+      else if(!wp.hidden) start();
       else if(!op.hidden) closeOpts();
       else if(!rp.hidden) closeRules();
     });
@@ -165,6 +166,21 @@
     document.getElementById('optclose').onclick = closeOpts;
     op.addEventListener('click', e => { if(e.target === op) closeOpts(); });
     rp.addEventListener('click', e => { if(e.target === rp) closeRules(); });
+    // Welcome screen, on every page load: borrows the rules text and option rows, and returns them on Start
+    const wp = document.getElementById('welcome'), wh = document.getElementById('welcomehead'), wb = document.getElementById('welcomebody');
+    const page = document.querySelector('.wrap'), rules = rp.querySelector('.rulesbody'), optRows = [...op.querySelectorAll('.optrow')];
+    const start = () => {
+      document.getElementById('rulesclose').before(rules);
+      document.getElementById('optclose').before(...optRows);
+      wp.hidden = true; page.inert = false; rb.focus({preventScroll:true});
+    };
+    wb.append(rules); document.getElementById('welcomeopts').append(...optRows);
+    wh.onclick = () => {
+      const open = wb.hidden;
+      wb.hidden = !open; wh.setAttribute('aria-expanded', String(open)); wh.querySelector('.chev').textContent = open ? '▲' : '▼';
+    };
+    document.getElementById('startbtn').onclick = start;
+    wp.hidden = false; page.inert = true;
     const restart = () => { cancelAI(); opts.p1 = isAI() ? 1 : 0; stack=[]; S=Engine.newGame(opts); sel=null; preview=null; whyMsg=''; msg={text:'', err:false}; render(); maybeAI(); };
     document.getElementById('newgame').onclick = restart;
     document.querySelectorAll('#diffseg button').forEach(b => b.onclick = () => { if(!isAI()) return; difficulty = b.dataset.d; depth = P.ai.difficulty[difficulty]; render(); });
