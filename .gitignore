@@ -1,10 +1,12 @@
 # macOS
 .DS_Store
 
-# local-only: dev tools, scratch, old versions
-tools/
+# Python
+.venv/
+__pycache__/
+
+# local-only: scratch, release builds
 Claude outputs/
-js/sound-1.js
-js/sound.backup.js
 assets/sounds/
 assets/board/README.txt
+to-be-zipped/
